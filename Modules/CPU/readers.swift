@@ -20,6 +20,13 @@ internal class LoadReader: Reader<CPU_Load> {
     private var numCPUs: uint = 0
     private let CPUUsageLock: NSLock = NSLock()
     private var previousInfo = host_cpu_load_info()
+    private var lastSaverSample: Date?
+    
+    @objc private func resetSaverBaseline() {
+        self.CPUUsageLock.lock()
+        self.lastSaverSample = nil
+        self.CPUUsageLock.unlock()
+    }
     private var hasHyperthreadingCores = false
     
     private var response: CPU_Load = CPU_Load()
@@ -28,6 +35,7 @@ internal class LoadReader: Reader<CPU_Load> {
     private var cores: [core_s]? = nil
     
     public override func setup() {
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(resetSaverBaseline), name: NSWorkspace.didWakeNotification, object: nil)
         self.hasHyperthreadingCores = sysctlByName("hw.physicalcpu") != sysctlByName("hw.logicalcpu")
         [CTL_HW, HW_NCPU].withUnsafeBufferPointer { mib in
             var sizeOfNumCPUs: size_t = MemoryLayout<uint>.size
@@ -156,6 +164,14 @@ internal class LoadReader: Reader<CPU_Load> {
         }
         
         let response = self.response
+        if SaverPublisher.shared.enabled {
+            let now = Date()
+            let elapsed = self.lastSaverSample.map { now.timeIntervalSince($0) } ?? 0
+            let valid = elapsed > 0 && elapsed < max(6, (self.interval ?? 1) * 3)
+            let cores = valid && result == KERN_SUCCESS ? response.usagePerCore : []
+            SaverPublisher.shared.record([.cpu: valid && totalTicks > 0 ? [response.totalUsage] : [], .cores: cores], interval: self.interval)
+            self.lastSaverSample = now
+        }
         self.CPUUsageLock.unlock()
         self.callback(response)
     }

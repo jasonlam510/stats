@@ -26,6 +26,7 @@ class DiskTests: XCTestCase {
     func testDiskRatesUseElapsedTimeAndAcceptZeroBaseline() {
         let first = ActivityReader.activity(NSNumber(value: 0), previous: nil, elapsed: 0)
         XCTAssertEqual(first.bytes, 0)
+        XCTAssertFalse(first.valid)
         let second = ActivityReader.activity(NSNumber(value: 5_000), previous: first.bytes, elapsed: 2.5)
         XCTAssertEqual(second.rate, 2_000)
         XCTAssertEqual(second.bytes, 5_000)
@@ -34,6 +35,7 @@ class DiskTests: XCTestCase {
     func testDiskIdleZeroIsValid() {
         let activity = ActivityReader.activity(NSNumber(value: 0), previous: 0, elapsed: 1)
         XCTAssertEqual(activity.rate, 0)
+        XCTAssertTrue(activity.valid)
     }
     
     func testDiskCounterFailureRecoversIndependently() {
@@ -50,6 +52,7 @@ class DiskTests: XCTestCase {
     func testDiskCounterRegressionRebaselines() {
         let reset = ActivityReader.activity(NSNumber(value: 50), previous: 1_000, elapsed: 1)
         XCTAssertEqual(reset.rate, 0)
+        XCTAssertFalse(reset.valid)
         let activity = ActivityReader.activity(NSNumber(value: 100), previous: reset.bytes, elapsed: 1)
         XCTAssertEqual(activity.rate, 50)
     }

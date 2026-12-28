@@ -81,6 +81,10 @@ internal class UsageReader: Reader<RAM_Usage> {
             var swap: xsw_usage = xsw_usage()
             sysctlbyname("vm.swapusage", &swap, &stringSize, nil, 0)
             
+            if SaverPublisher.shared.enabled && self.totalSize > 0 {
+                SaverPublisher.shared.record([.memoryUsed: [used], .memoryTotal: [self.totalSize],
+                                              .pressure: pressureLevel > 0 ? [Double(pressureLevel)] : []], interval: self.interval)
+            }
             self.callback(RAM_Usage(
                 total: self.totalSize,
                 used: used,

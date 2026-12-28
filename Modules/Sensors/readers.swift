@@ -156,13 +156,16 @@ internal class SensorsReader: Reader<Sensors_List> {
     }
     
     public override func read() {
+        var live = LiveSensors()
         var sensors = self.list.sensors
         
         for i in sensors.indices {
             guard sensors[i].group != .hid && !sensors[i].isComputed else { continue }
             if !self.unknownSensorsState && sensors[i].group == .unknown { continue }
             
-            var newValue = SMC.shared.getValue(sensors[i].key) ?? 0
+            let reading = SMC.shared.getValue(sensors[i].key, allowZero: sensors[i].type == .fan)
+            if SaverPublisher.shared.enabled, let reading { live.add(sensors[i], reading) }
+            var newValue = reading ?? 0
             if sensors[i].type == .temperature && sensors[i].group == .CPU &&
                 (newValue < 10 || newValue > 120) { // fix for m2 broken sensors
                 newValue = sensors[i].value
@@ -183,6 +186,7 @@ internal class SensorsReader: Reader<Sensors_List> {
                     }
                     
                     if let idx = sensors.firstIndex(where: { $0.group == .hid && $0.key == key }) {
+                        if SaverPublisher.shared.enabled { live.add(sensors[idx], value) }
                         sensors[idx].value = value
                     }
                 }
@@ -282,6 +286,7 @@ internal class SensorsReader: Reader<Sensors_List> {
             return list
         }
         
+        if SaverPublisher.shared.enabled { live.publish(interval: self.interval) }
         self.callback(self.list)
     }
     
@@ -628,5 +633,40 @@ extension SensorsReader {
             Self.appleSiliconPower(currentEnergy: self.powers.RAM, previousEnergy: prevRAM, elapsed: elapsed),
             Self.appleSiliconPower(currentEnergy: self.powers.PCI, previousEnergy: prevPCI, elapsed: elapsed)
         )
+    }
+}
+
+// Capture successful reads before Stats substitutes zero or retains the last temperature.
+private struct LiveSensors {
+    private var cpu: [Double] = []
+    private var gpu: [Double] = []
+    private var cpuFallback: Double?
+    private var gpuFallback: Double?
+    private var fans: [Double] = []
+    private var power: Double?
+    
+    mutating func add(_ sensor: Sensor_p, _ value: Double) {
+        if sensor.type == .fan && value >= 0 { fans.append(value) }
+        if sensor.key == "PSTR" && value > 0 { power = value }
+        guard sensor.type == .temperature, (10...120).contains(value) else { return }
+        if sensor.group == .CPU {
+            if sensor.average { cpu.append(value) }
+            if cpuFallback == nil { cpuFallback = value }
+        } else if sensor.group == .GPU {
+            if sensor.average { gpu.append(value) }
+            if gpuFallback == nil { gpuFallback = value }
+        } else if sensor.key.hasPrefix("pACC MTR Temp") || sensor.key.hasPrefix("eACC MTR Temp") {
+            cpu.append(value)
+        } else if sensor.key.hasPrefix("GPU MTR Temp") {
+            gpu.append(value)
+        }
+    }
+    
+    func publish(interval: Double?) {
+        func mean(_ values: [Double], _ fallback: Double?) -> [Double] {
+            values.isEmpty ? fallback.map { [$0] } ?? [] : [values.reduce(0, +) / Double(values.count)]
+        }
+        SaverPublisher.shared.record([.cpuTemperature: mean(cpu, cpuFallback), .gpuTemperature: mean(gpu, gpuFallback),
+                                      .fans: fans, .watts: power.map { [$0] } ?? []], interval: interval)
     }
 }

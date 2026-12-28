@@ -321,11 +321,14 @@ internal class UsageReader: Reader<Network_Usage>, CWEventDelegate, CLLocationMa
         let maxDelta = Int64(12_500_000_000 * interval) // 100 Gbps
         let adjustForVPN = self.vpnConnection && self.VPNMode
         let reachable = self.reachability.isReachable
+        var validDelta = false
         let usage = self.variablesQueue.sync {
             var delta = Bandwidth()
             if !sourceChanged, let previous = self.previousCounters, let current {
+                validDelta = current.upload >= previous.upload && current.download >= previous.download
                 delta.upload = max(0, current.upload - previous.upload)
                 delta.download = max(0, current.download - previous.download)
+                validDelta = validDelta && delta.upload <= maxDelta && delta.download <= maxDelta
                 if delta.upload > maxDelta { delta.upload = 0 }
                 if delta.download > maxDelta { delta.download = 0 }
             }
@@ -339,6 +342,9 @@ internal class UsageReader: Reader<Network_Usage>, CWEventDelegate, CLLocationMa
             self._usage.bandwidth = delta
             self._usage.status = reachable
             return self._usage
+        }
+        if SaverPublisher.shared.enabled {
+            SaverPublisher.shared.network(download: usage.bandwidth.download, upload: usage.bandwidth.upload, interval: self.interval, valid: validDelta)
         }
         self.callback(usage)
     }

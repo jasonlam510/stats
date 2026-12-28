@@ -211,6 +211,12 @@ final class SMCTests: XCTestCase {
             XCTAssertEqual(self.smc.getValue("TEST"), Double(value))
         }
     }
+    func testFanCanReportAConfirmedStop() {
+        self.fake.put("F0Ac", "fpe2", [0, 0])
+        XCTAssertNil(self.smc.getValue("F0Ac"))
+        XCTAssertEqual(self.smc.getValue("F0Ac", allowZero: true), 0)
+        XCTAssertNil(self.smc.getValue("F1Ac", allowZero: true))
+    }
     func testFanModesAndBitmaskAllowZero() {
         for key in ["F0Md", "F1Md", "F0md", "F1md", "FS! "] {
             self.fake.put(key, key == "FS! " ? "ui16" : "ui8 ", key == "FS! " ? [0, 0] : [0])

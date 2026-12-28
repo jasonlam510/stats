@@ -7,6 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CDE1ABDC42BE000000000014 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000000 /* Snapshot.swift */; };
+		CDE1ABDC42BE000000000016 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000002 /* Model.swift */; };
+		CDE1ABDC42BE000000000017 /* Options.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000003 /* Options.swift */; };
+		CDE1ABDC42BE000000000018 /* Dashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000004 /* Dashboard.swift */; };
+		CDE1ABDC42BE000000000019 /* StatsSaverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000005 /* StatsSaverView.swift */; };
+		CDE1ABDC42BE00000000001E /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000000 /* Snapshot.swift */; };
+		CDE1ABDC42BE00000000001F /* Publisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000001 /* Publisher.swift */; };
 		017822E24D054FF685503E7C /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 9A9B25BD24F7DE2B00C3CCE6 /* Localizable.strings */; };
 		4A05F9BD83C04F70BFFF7F37 /* Kit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 369463B2B7EA4AF0A895A9B6 /* Kit.swift */; };
 		5C038CF62D86EE8A00516809 /* SystemStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C038CF52D86EE8700516809 /* SystemStats.swift */; };
@@ -539,6 +546,14 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		CDE1ABDC42BE000000000000 /* Snapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshot.swift; sourceTree = "<group>"; };
+		CDE1ABDC42BE000000000001 /* Publisher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Publisher.swift; sourceTree = "<group>"; };
+		CDE1ABDC42BE000000000002 /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Model.swift; sourceTree = "<group>"; };
+		CDE1ABDC42BE000000000003 /* Options.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Options.swift; sourceTree = "<group>"; };
+		CDE1ABDC42BE000000000004 /* Dashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dashboard.swift; sourceTree = "<group>"; };
+		CDE1ABDC42BE000000000005 /* StatsSaverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsSaverView.swift; sourceTree = "<group>"; };
+		CDE1ABDC42BE000000000006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CDE1ABDC42BE00000000000A /* StatsSaver.saver */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = StatsSaver.saver; sourceTree = BUILT_PRODUCTS_DIR; };
 		0192A7ED2B017E190056F918 /* hi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hi; path = hi.lproj/Localizable.strings; sourceTree = "<group>"; };
 		13BE56042D0E6963001C58EC /* en-AU */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en-AU"; path = "en-AU.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		2658929724FC0F3B00FB3B6A /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
@@ -952,6 +967,20 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		CDE1ABDC42BE00000000000C /* StatsSaver */ = {
+			isa = PBXGroup;
+			children = (
+				CDE1ABDC42BE000000000000 /* Snapshot.swift */,
+				CDE1ABDC42BE000000000001 /* Publisher.swift */,
+				CDE1ABDC42BE000000000002 /* Model.swift */,
+				CDE1ABDC42BE000000000003 /* Options.swift */,
+				CDE1ABDC42BE000000000004 /* Dashboard.swift */,
+				CDE1ABDC42BE000000000005 /* StatsSaverView.swift */,
+				CDE1ABDC42BE000000000006 /* Info.plist */,
+			);
+			path = StatsSaver;
+			sourceTree = "<group>";
+		};
 		5C22299E29CCB3C400F00E69 /* Clock */ = {
 			isa = PBXGroup;
 			children = (
@@ -1060,6 +1089,7 @@
 			isa = PBXGroup;
 			children = (
 				9A1410F7229E721100D29793 /* Stats */,
+				CDE1ABDC42BE00000000000C /* StatsSaver */,
 				9A343528243E26A0006B19F9 /* LaunchAtLogin */,
 				9ADE6FD9265D032100D2FBA8 /* SMC */,
 				9A2846F82666A9CC00EC1F6D /* Kit */,
@@ -1075,6 +1105,7 @@
 			isa = PBXGroup;
 			children = (
 				9A1410F5229E721100D29793 /* Stats.app */,
+				CDE1ABDC42BE00000000000A /* StatsSaver.saver */,
 				9A343527243E26A0006B19F9 /* LaunchAtLogin.app */,
 				9A81C7562449A41400825D92 /* RAM.framework */,
 				9AF9EE0224648751005D2270 /* Disk.framework */,
@@ -1511,6 +1542,19 @@
 /* End PBXHeadersBuildPhase section */
 
 /* Begin PBXNativeTarget section */
+		CDE1ABDC42BE00000000000B /* StatsSaver */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CDE1ABDC42BE00000000000E /* Build configuration list for PBXNativeTarget "StatsSaver" */;
+			buildPhases = (
+				CDE1ABDC42BE00000000000D /* Sources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = StatsSaver;
+			productName = StatsSaver;
+			productReference = CDE1ABDC42BE00000000000A /* StatsSaver.saver */;
+			productType = "com.apple.product-type.bundle";
+		};
 		5C22299C29CCB3C400F00E69 /* Clock */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 5C2229A529CCB3C400F00E69 /* Build configuration list for PBXNativeTarget "Clock" */;
@@ -1993,6 +2037,7 @@
 			projectRoot = "";
 			targets = (
 				9A1410F4229E721100D29793 /* Stats */,
+				CDE1ABDC42BE00000000000B /* StatsSaver */,
 				9A343526243E26A0006B19F9 /* LaunchAtLogin */,
 				9ADE6FD7265D032100D2FBA8 /* SMC */,
 				9A2846F62666A9CC00EC1F6D /* Kit */,
@@ -2211,6 +2256,18 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		CDE1ABDC42BE00000000000D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CDE1ABDC42BE000000000014 /* Snapshot.swift in Sources */,
+				CDE1ABDC42BE000000000016 /* Model.swift in Sources */,
+				CDE1ABDC42BE000000000017 /* Options.swift in Sources */,
+				CDE1ABDC42BE000000000018 /* Dashboard.swift in Sources */,
+				CDE1ABDC42BE000000000019 /* StatsSaverView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		5C22299929CCB3C400F00E69 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -2307,6 +2364,8 @@
 				9A5A8447271895B700BC40A4 /* Reachability.swift in Sources */,
 				9A2847622666AA2700EC1F6D /* Label.swift in Sources */,
 				9A28477C2666AA5000EC1F6D /* reader.swift in Sources */,
+				CDE1ABDC42BE00000000001E /* Snapshot.swift in Sources */,
+				CDE1ABDC42BE00000000001F /* Publisher.swift in Sources */,
 				9A9B8C9D27149A3700218374 /* Tachometer.swift in Sources */,
 				9A2847652666AA2700EC1F6D /* Memory.swift in Sources */,
 				9A2847642666AA2700EC1F6D /* Battery.swift in Sources */,
@@ -2657,6 +2716,34 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		CDE1ABDC42BE00000000000F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				INFOPLIST_FILE = StatsSaver/Info.plist;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.jasonlam510.StatsSaver;
+				PRODUCT_NAME = StatsSaver;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				WRAPPER_EXTENSION = saver;
+			};
+			name = Debug;
+		};
+		CDE1ABDC42BE000000000010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				INFOPLIST_FILE = StatsSaver/Info.plist;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.jasonlam510.StatsSaver;
+				PRODUCT_NAME = StatsSaver;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				WRAPPER_EXTENSION = saver;
+			};
+			name = Release;
+		};
 		5C2229A629CCB3C400F00E69 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -3955,6 +4042,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		CDE1ABDC42BE00000000000E /* Build configuration list for PBXNativeTarget "StatsSaver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CDE1ABDC42BE00000000000F /* Debug */,
+				CDE1ABDC42BE000000000010 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		5C2229A529CCB3C400F00E69 /* Build configuration list for PBXNativeTarget "Clock" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

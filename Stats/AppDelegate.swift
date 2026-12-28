@@ -77,6 +77,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         self.parseArguments()
         self.parseVersion()
         SMCHelper.shared.checkForUpdate()
+        SaverPublisher.shared.start(boot: SystemKit.shared.device.bootDate) {
+            modules.filter { !$0.enabled && [.CPU, .GPU, .RAM, .disk, .network, .sensors].contains($0.moduleType) }
+                .map { $0.moduleType.stringValue }
+        }
         self.setup {
             modules.reversed().forEach{ $0.mount() }
             self.modulesMounted = true

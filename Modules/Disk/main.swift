@@ -16,6 +16,8 @@ public struct stats: Codable {
     var read: Int64 = 0
     var write: Int64 = 0
     
+    enum CodingKeys: String, CodingKey { case read, write, readBytes, writeBytes }
+    var ratesValid = false
     var readBytes: Int64 = 0
     var writeBytes: Int64 = 0
 }
@@ -320,6 +322,10 @@ public class Disk: Module {
             return
         }
         
+        if let reader = self.capacityReader, SaverPublisher.shared.enabled, d.size > 1 {
+            SaverPublisher.shared.record([.diskUsed: [Double(d.size) - Double(d.free)], .diskTotal: [Double(d.size)]],
+                                         interval: reader.interval, diskID: d.uuid)
+        }
         self.portalView.utilizationCallback(d)
         self.notificationsView.utilizationCallback(d.percentage)
         self.summaryCallback(d.size > 0 ? d.percentage : nil)
@@ -391,6 +397,11 @@ public class Disk: Module {
             return
         }
         
+        if let reader = self.activityReader, SaverPublisher.shared.enabled {
+            let valid = d.activity.ratesValid
+            SaverPublisher.shared.record([.read: valid ? [Double(d.activity.read)] : [], .write: valid ? [Double(d.activity.write)] : []],
+                                         interval: reader.interval, diskID: d.uuid)
+        }
         self.portalView.activityCallback(d)
         
         self.menuBar.widgets.filter{ $0.isActive }.forEach { (w: SWidget) in
