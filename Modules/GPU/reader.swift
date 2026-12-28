@@ -103,7 +103,6 @@ internal class InfoReader: Reader<GPUs> {
         guard let accelerators = fetchIOService(kIOAcceleratorClassName) else {
             return
         }
-        var currentIDs = Set<String>()
         var devices = self.devices
         
         for (index, accelerator) in accelerators.enumerated() {
@@ -190,7 +189,6 @@ internal class InfoReader: Reader<GPUs> {
                 self.gpus.list[idx].state = state == 0
             }
             
-            if utilization != nil { currentIDs.insert(id) }
             if var value = utilization {
                 if value > 100 {
                     value = 100
@@ -226,12 +224,6 @@ internal class InfoReader: Reader<GPUs> {
         #endif
         
         self.gpus.list.sort{ !$0.state && $1.state }
-        if SaverPublisher.shared.enabled {
-            let selected = Store.shared.string(key: "GPU_gpu", defaultValue: "")
-            let active = self.gpus.active().filter { currentIDs.contains($0.id) }
-            let usage = (active.first { $0.model == selected } ?? active.first)?.utilization
-            SaverPublisher.shared.record([.gpu: usage.map { [$0] } ?? []], interval: self.interval)
-        }
         self.callback(self.gpus)
     }
     

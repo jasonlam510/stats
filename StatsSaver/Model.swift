@@ -41,7 +41,6 @@ struct Preferences: Codable {
     var fans = false
     var seconds = true
     var minutes = 2
-    var folderBookmark: Data?
     
     static func load(_ defaults: UserDefaults?) -> Self {
         guard let data = defaults?.data(forKey: "dashboard.v1"),
@@ -82,36 +81,5 @@ struct History {
             }
             return frame[metric]
         }
-    }
-}
-
-enum Feed {
-    static func request() {
-        let center = DistributedNotificationCenter.default()
-        center.postNotificationName(Snapshot.request, object: nil, userInfo: nil, deliverImmediately: true)
-    }
-    
-    static func read(bookmark: Data?) -> Snapshot? {
-        // The host's NSHomeDirectory can refer to its sandbox container.
-        var stale = false
-        let scoped = bookmark.flatMap {
-            try? URL(resolvingBookmarkData: $0, options: [.withSecurityScope, .withoutUI], relativeTo: nil, bookmarkDataIsStale: &stale)
-        }
-        let access = scoped?.startAccessingSecurityScopedResource() ?? false
-        defer { if access { scoped?.stopAccessingSecurityScopedResource() } }
-        guard let home = NSHomeDirectoryForUser(NSUserName()) else { return nil }
-        let folder = scoped ?? URL(fileURLWithPath: home).appendingPathComponent(Snapshot.folder)
-        return readFile(folder.appendingPathComponent(Snapshot.filename))
-    }
-    
-    static func readFile(_ file: URL) -> Snapshot? {
-        let fd = open(file.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
-        guard fd >= 0 else { return nil }
-        let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
-        defer { try? handle.close() }
-        var info = stat()
-        guard fstat(fd, &info) == 0, (info.st_mode & S_IFMT) == S_IFREG, info.st_uid == getuid(),
-              info.st_size <= Snapshot.maxSize, let data = try? handle.read(upToCount: Snapshot.maxSize + 1) else { return nil }
-        return Snapshot.decode(data, now: Date())
     }
 }

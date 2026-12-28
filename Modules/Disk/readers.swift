@@ -262,8 +262,7 @@ internal class ActivityReader: Reader<Disks> {
         let read = ActivityReader.activity(counters?.object(forKey: kIOBlockStorageDriverStatisticsBytesReadKey), previous: previous?.read, elapsed: elapsed)
         let write = ActivityReader.activity(counters?.object(forKey: kIOBlockStorageDriverStatisticsBytesWrittenKey), previous: previous?.write, elapsed: elapsed)
         self.samples[id] = (read.bytes, write.bytes, time)
-        return stats(read: read.rate, write: write.rate, ratesValid: read.valid && write.valid,
-                     readBytes: Int64(clamping: read.bytes ?? 0), writeBytes: Int64(clamping: write.bytes ?? 0))
+        return stats(read: read.rate, write: write.rate, readBytes: Int64(clamping: read.bytes ?? 0), writeBytes: Int64(clamping: write.bytes ?? 0))
     }
     
     internal static func volumeActivity(_ drivers: [UInt64: io_registry_entry_t], values: inout [UInt64: stats], sample: (UInt64, io_registry_entry_t) -> stats) -> stats {
@@ -272,12 +271,11 @@ internal class ActivityReader: Reader<Disks> {
             return overflow ? Int64.max : value
         }
         
-        var total = stats(ratesValid: !drivers.isEmpty)
+        var total = stats()
         for (id, driver) in drivers {
             let value = values[id] ?? sample(id, driver)
             values[id] = value
             
-            total.ratesValid = total.ratesValid && value.ratesValid
             total.read = sum(total.read, value.read)
             total.write = sum(total.write, value.write)
             total.readBytes = sum(total.readBytes, value.readBytes)
@@ -286,57 +284,19 @@ internal class ActivityReader: Reader<Disks> {
         return total
     }
     
-    internal static func activity(_ value: Any?, previous: UInt64?, elapsed: Double) -> (bytes: UInt64?, rate: Int64, valid: Bool) {
+    internal static func activity(_ value: Any?, previous: UInt64?, elapsed: Double) -> (bytes: UInt64?, rate: Int64) {
         guard let number = value as? NSNumber, CFGetTypeID(number) == CFNumberGetTypeID(),
               ["c", "s", "i", "l", "q", "C", "S", "I", "L", "Q"].contains(String(cString: number.objCType)),
               let bytes = UInt64(number.stringValue) else {
-            return (nil, 0, false)
+            return (nil, 0)
         }
         guard let previous, bytes >= previous, elapsed > 0, elapsed.isFinite else {
-            return (bytes, 0, false)
+            return (bytes, 0)
         }
         
         let rate = Double(bytes - previous) / elapsed
-        return (bytes, rate >= Double(Int64.max) ? Int64.max : Int64(rate), true)
+        return (bytes, rate >= Double(Int64.max) ? Int64.max : Int64(rate))
     }
-}
-
-// Returns retained storage drivers keyed by registry entry ID.
-private func getDeviceIODrivers(_ media: io_registry_entry_t) -> [UInt64: io_registry_entry_t]? {
-    IOObjectRetain(media)
-    
-    var entries = [media]
-    defer { entries.forEach { IOObjectRelease($0) } }
-    var visited: Set<UInt64> = []
-    var drivers: [UInt64: io_registry_entry_t] = [:]
-    var index = 0
-    
-    while index < entries.count {
-        let entry = entries[index]
-        index += 1
-        var id: UInt64 = 0
-        guard IORegistryEntryGetRegistryEntryID(entry, &id) == KERN_SUCCESS else { return nil }
-        guard visited.insert(id).inserted else { continue }
-        guard visited.count <= 256 else { return nil }
-        
-        if IOObjectConformsTo(entry, kIOBlockStorageDriverClass) != 0 {
-            drivers[id] = entry
-            continue
-        }
-        
-        var iterator: io_iterator_t = 0
-        guard IORegistryEntryGetParentIterator(entry, kIOServicePlane, &iterator) == KERN_SUCCESS else { return nil }
-        defer { IOObjectRelease(iterator) }
-        var parent = IOIteratorNext(iterator)
-        while parent != 0 {
-            entries.append(parent)
-            parent = IOIteratorNext(iterator)
-        }
-        guard IOIteratorIsValid(iterator) != 0 else { return nil }
-    }
-    
-    drivers.values.forEach { IOObjectRetain($0) }
-    return drivers
 }
 
 private func driveIdentityChanged(_ d: drive, _ url: URL, _ disk: DADisk) -> Bool {

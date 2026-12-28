@@ -5,38 +5,24 @@ func check(_ condition: Bool, _ message: String) {
     if !condition { fatalError(message) }
 }
 
-let manager = FileManager.default
-let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-defer { try? manager.removeItem(at: root) }
 let now = Date()
-if CommandLine.arguments[1] == "request" {
-    DistributedNotificationCenter.default().postNotificationName(Notification.Name(CommandLine.arguments[2]), object: nil,
-                                                                  userInfo: nil, deliverImmediately: true)
-    exit(0)
-}
-
 var sample = Snapshot()
 sample.time = now
 sample.boot = now.addingTimeInterval(-290000)
-sample.record(.cpu, [0.42], interval: 2, at: now)
-sample.record(.gpu, [1.3], interval: 2, at: now)
-sample.record(.fans, [0, 1622], interval: 1, at: now)
-sample.record(.cpuTemperature, [56], interval: 1, at: now.addingTimeInterval(-30))
-sample.record(.watts, [.nan], interval: 1, at: now)
-let encoded = try JSONEncoder().encode(sample)
-let validated = Snapshot.decode(encoded, now: now)
-check(validated?[.cpu] == 0.42 && validated?[.fans] == 0, "Valid samples or a stopped fan were lost")
-check(validated?[.gpu] == nil && validated?[.watts] == nil && validated?[.cpuTemperature] == nil, "Invalid or stale reading")
-check(Snapshot.decode(encoded, now: now.addingTimeInterval(7)) == nil, "Expired frame accepted")
-check(Snapshot.decode(encoded, now: now.addingTimeInterval(-7)) == nil, "Future frame accepted")
-check(Snapshot.decode(Data(repeating: 1, count: 65537), now: now) == nil, "Oversized frame accepted")
-sample.version = 2
-check(Snapshot.decode(try JSONEncoder().encode(sample), now: now) == nil, "Unknown schema accepted")
-sample.version = 1
-sample.disabled = ["CPU"]
-let disabled = Snapshot.decode(try JSONEncoder().encode(sample), now: now)
-check(disabled?[.cpu] == nil && disabled?[.fans] == 0, "A disabled module kept publishing")
-sample.disabled = []
+sample.record(.cpu, [0.42])
+sample.record(.gpu, [1.3])
+sample.record(.fans, [0, 1622])
+sample.record(.cpuTemperature, [160])
+sample.record(.watts, [.nan])
+check(sample[.cpu] == 0.42 && sample[.fans] == 0, "Valid samples or a stopped fan were lost")
+check(sample[.gpu] == nil && sample[.watts] == nil && sample[.cpuTemperature] == nil, "Invalid reading")
+var rates = CounterRates()
+check(rates.update("en0", 0, 100, at: 2) == nil, "First counter must be a baseline")
+let next = rates.update("en0", 2000, 100, at: 4)
+check(next?.0 == 1000 && next?.1 == 0, "Rates must use elapsed seconds, including idle counters")
+check(rates.update("en1", 10000, 200, at: 5) == nil, "Mixed interface counters")
+check(rates.update("en1", 200, 150, at: 6) == nil, "Regressed counter")
+check(rates.update("en1", 300, 170, at: 20) == nil, "Missed wake baseline")
 
 var history = History()
 for index in 0..<170 {
@@ -47,8 +33,8 @@ for index in 0..<170 {
         .pressure: 1, .diskUsed: 328e9, .diskTotal: 512e9, .watts: 24.6, .read: base * 1e8,
         .write: (0.7 - base) * 1e7, .download: base * 1e7, .upload: (0.8 - base) * 1e6
     ]
-    for (field, value) in fields { sample.record(field, [value], interval: 2, at: sample.time) }
-    sample.record(.cores, [0.1, 0.3, 0.4, 0.8, 0.1, 0.22], interval: 2, at: sample.time)
+    for (field, value) in fields { sample.record(field, [value]) }
+    sample.record(.cores, [0.1, 0.3, 0.4, 0.8, 0.1, 0.22])
     history.append(sample, minutes: 5)
 }
 check(history.frames.count == 150, "History grew beyond five minutes")
@@ -76,29 +62,32 @@ var bars = Preferences()
 bars.rows[0].bars = true
 bars.rows[1].bars = true
 
-let request = Notification.Name(suite)
-let publisher = SaverPublisher(directory: root, request: request)
-UserDefaults.standard.register(defaults: ["StatsSaverEnabled": true])
-publisher.start(boot: sample.boot)
-publisher.record([.gpu: [0.56], .cpuTemperature: [52]], interval: 1)
-let file = root.appendingPathComponent(Snapshot.filename)
-check(!manager.fileExists(atPath: file.path), "Unexpected writes while idle")
-let process = Process()
-process.executableURL = URL(fileURLWithPath: CommandLine.arguments[0])
-process.arguments = ["request", suite]
-try process.run()
-let deadline = Date().addingTimeInterval(4)
-while !manager.fileExists(atPath: file.path) && Date() < deadline {
-    RunLoop.main.run(until: Date().addingTimeInterval(0.05))
-}
-process.waitUntilExit()
-check(Feed.readFile(file)?[.gpu] == 0.56, "Cross-process snapshot request failed")
-let attributes = try manager.attributesOfItem(atPath: file.path)
-check((attributes[.posixPermissions] as? Int) == 0o600, "Snapshot permissions")
-let link = root.appendingPathComponent("link")
-try manager.createSymbolicLink(at: link, withDestinationURL: file)
-check(Feed.readFile(link) == nil, "Followed symlink")
+check(saved.metrics.contains(.cpuTemperature) && !saved.metrics.contains(.cpu) && !saved.metrics.contains(.cores), "Hidden CPU metrics sampled")
+var liveSettings = Preferences()
+liveSettings.rows[4].enabled = true
+liveSettings.fans = true
+let monitor = Monitor(liveSettings)
+let baseline = monitor.sample()
+check(baseline[.cpu] == nil && baseline[.read] == nil && baseline[.upload] == nil, "Missing first-sample baseline")
+check(monitor.sample().time == baseline.time, "Duplicate collection across displays")
+Thread.sleep(forTimeInterval: 2)
+let live = monitor.sample()
+check(live[.cpu] != nil && live[.memoryUsed] != nil && live[.diskTotal] != nil, "Missing local CPU, memory or capacity")
+print("Live channels:", live.samples.keys.map { String(describing: $0) }.sorted().joined(separator: ", "))
+for index in liveSettings.rows.indices { liveSettings.rows[index].enabled = false }
+liveSettings.power = false
+liveSettings.fans = false
+liveSettings.capacity = false
+liveSettings.uptime = false
+check(!monitor.matches(liveSettings), "Incompatible monitor reused across displays")
+let clockOnly = Monitor(liveSettings).sample()
+check(clockOnly.samples.isEmpty && clockOnly.boot == nil, "Unrequested metrics were sampled")
 
+if CommandLine.arguments.contains("--deny-smc") {
+    check(live[.watts] == nil && live[.fans] == nil && live[.cpuTemperature] == nil && live[.gpuTemperature] == nil, "Denied SMC data still displayed")
+    print("SMC access denied. Other monitoring still works.")
+    exit(0)
+}
 _ = NSApplication.shared
 for (name, config) in [("dashboard", Preferences()), ("temperature", settings), ("bars", bars)] {
     let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1440, pixelsHigh: 900, bitsPerSample: 8,
@@ -120,7 +109,7 @@ sample.time = now.addingTimeInterval(22)
 history.append(sample, minutes: 1)
 check(history.frames.count == 1, "History did not reset after wake")
 history.append(nil, minutes: 1)
-check(history.frames.isEmpty, "Missing feed still displayed")
+check(history.frames.isEmpty, "Stopped session still displayed")
 
 let bundle = Bundle(path: CommandLine.arguments[1])!
 let type = bundle.principalClass as! ScreenSaverView.Type
@@ -130,6 +119,7 @@ for preview in [true, false] {
     check(view.hasConfigureSheet && view.configureSheet != nil, "Missing saver options")
     view.startAnimation()
     view.animateOneFrame()
+    RunLoop.main.run(until: Date().addingTimeInterval(0.3))
     view.stopAnimation()
 }
-print("Passed snapshot, IPC, history, preferences, drawing and bundle lifecycle checks.")
+print("Passed standalone sampling, counter, history, preferences, drawing and bundle lifecycle checks.")

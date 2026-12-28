@@ -1,48 +1,52 @@
 # Stats Saver
 
-Stats Saver is a native macOS 15+ screen saver for Intel and Apple Silicon. It displays a clock and date while the fork of Stats supplies live readings. It uses the Graphs layout inspired by [ClockSaver](https://github.com/kunalkishor01/ClockSaver). No additional helper or network service is required.
+A standalone macOS 15+ screen saver for Intel and Apple Silicon. Leave the official Stats app installed and running. The saver also works when Stats is closed. Installation adds only the saver to the current user's Screen Savers folder.
 
-## Local build
+## Build and test
 
-Use a Mac with full Xcode, its command-line tools and Icon Composer available to the upstream Stats build. Development used Xcode 27.2. Run these commands from the checkout root on the feature branch.
+Use Xcode with the macOS 15 SDK or newer. From the root of the checkout on the feature/stats-saver branch run
 
-```bash
-bash StatsSaver/build.sh
-bash StatsSaver/test.sh
-```
+    bash StatsSaver/build.sh
+    bash StatsSaver/test.sh
 
-The first script creates and verifies universal, locally ad-hoc signed products in `build/StatsSaver/latest`. Each build gets a separate artifacts directory. The second runs native checks in the signed-in graphical session, including a cross-process request using test readings, two offscreen drawings, and loading the bundle in a test host. It does not install the products or alter lock preferences.
+The build script builds only the StatsSaver scheme, verifies the Intel and Apple Silicon slices, and ad-hoc signs the bundle. The output is build/StatsSaver/standalone/StatsSaver.saver. Use the standalone path even if older paired builds still exist under latest.
 
-These local builds are for personal testing. They are not notarized. Ad-hoc signing does not carry upstream's signing identity or app group. Features that depend on it, including WidgetKit sharing and the original fan-control helper, may not work in a local build. Keep the original Stats app. No new code requests fan control. If macOS rejects a transferred build, build locally with compatible Xcode or use a properly signed and notarized distribution. Do not disable Gatekeeper or SIP.
+The test script checks counter baselines, disabled widgets, live readings, history, preferences and drawing. It loads the built bundle into a test host and exercises preview and full-size view lifecycles. This requires a signed-in graphical session. Its permissions can differ from Apple's screen saver host.
 
-## Per-user installation
+For a separate check of unavailable SMC readings on development machines with sandbox-exec, run this after the tests
 
-Quit Stats first. Run on the destination machine only after choosing to install. If transferring built products, preserve the full app and saver directory trees and symlinks under `build/StatsSaver/latest/` beside the source checkout. From the repository root run
+    sandbox-exec -p '(version 1)(allow default)(deny iokit-open)' build/StatsSaver/StatsSaverChecks --deny-smc
 
-```bash
-bash StatsSaver/install.sh
-```
+This temporary test restriction applies only to the checks process. It does not emulate every restriction of the macOS saver host.
 
-The script refuses to overwrite existing destinations. It installs to `~/Applications/Stats.app` and `~/Library/Screen Savers/StatsSaver.saver`, and opts the fork into publishing via the boolean preference `StatsSaverEnabled`. Launch the copy in your home Applications folder. Keep only one Stats instance running. The original app and fork share Stats preferences and the bundle identifier. Installing an upstream update over the fork removes the publisher.
+## Install for one user
 
-In System Settings select StatsSaver, then use its Options sheet. Arrange graph rows with the arrows. CPU and fans start hidden. To see CPU temperature alone enable CPU and Temperature and clear Usage and Cores. GPU has its own Temperature control. Select one, two or five minutes of rolling history. Storage capacity and disk activity can be shown independently. Stats chooses its configured volume or the startup volume. The saver never displays a volume name.
+On the destination Mac run the following from the checkout after building or placing the unpacked version 2 bundle at the standalone path above
 
-Enable the relevant modules in Stats. Power, temperatures and fans use Sensors. A label-only widget may suspend the corresponding Stats reader. Use a live widget when necessary. An unavailable field displays a dash. System power is PSTR, never an estimate obtained by adding component power. Memory pressure comes from the OS and is independent of the fraction of RAM in use.
+    bash StatsSaver/install.sh
 
-## Data and permissions
+The installer verifies the identifier, version and local code signature before copying. It refuses to overwrite an existing saver. To upgrade, select another saver first and move the previous StatsSaver.saver aside. There is no need to quit Stats, change its preferences or install any helper.
 
-The saver posts a notification without a payload roughly every two seconds while animating. The app publishes only numeric readings, times and a disk generation counter in a private, atomically replaced snapshot. It never transmits network addresses, user or process names, disk identifiers or credentials. The last snapshot can remain on disk. Samples expire individually. If the app stops responding the saver returns to the clock and date after about six seconds. Graphs are held in memory during the session. Reduce Motion stops the drift. macOS controls dismissal and password protection.
+Select StatsSaver in System Settings under Screen Saver and open Options. System Settings may need to reopen to discover a newly installed bundle. macOS retains control of activation, dismissal and password protection. For removal, select another saver and move ~/Library/Screen Savers/StatsSaver.saver to Trash.
 
-If only the clock appears, keep preview running briefly and check the modification time of `~/Library/Caches/io.github.jasonlam510.StatsSaver/snapshot.json`. A missing file points to the running app, opt-in preference or request delivery. If the file updates but the host cannot read it, use **Choose data folder** in Options and select that cache directory with Command-Shift-G. The saver stores a read-only security-scoped bookmark. Access may differ between macOS releases. Do not grant Full Disk Access.
+Local builds are not notarized. A downloaded or transferred bundle may be blocked by Gatekeeper. Build locally or use a signed and notarized distribution. Do not disable system protections.
 
-## Validation on each Mac
+## Dashboard and permissions
 
-1. Compare the displayed data with the running fork. Toggle a module, disconnect the network, change disks, check idle fans, and verify unavailable readings and history gaps.
-2. Test Options, preview, full screen, secondary displays, wake and dismissal. Check normal authentication under the existing password policy. Confirm that writes stop after the saver exits.
-3. Inspect CPU, energy and memory over a full history window. Check GPU, temperatures, PSTR and fan availability on Macmini8,1 running 15.7.9. Apple Silicon results cannot establish Intel sensor support.
+Use the up and down arrows to arrange rows. Turn graphs off for values only. For CPU temperature alone, enable CPU and Temperature and clear Usage and Cores. CPU and fan rows start hidden. GPU has a separate Temperature switch. Memory has a pressure indicator, and the storage capacity bar and read/write graph are independent. The clock follows the local date and time. Reduce Motion stops the slow drift.
 
-## Rollback and upstream updates
+Only active saver views request samples. Views using the same metrics in a host process share the monitor. Readings are collected about every two seconds. Capacity refreshes every 30 seconds. The first CPU and throughput samples establish baselines. History stays in memory for one, two or five minutes and resets across long gaps. No shared data file, background service, notification-based data feed, remote API or access to Stats' preferences is needed.
 
-Select another saver and quit the fork. Move only the two installed bundles and the StatsSaver cache directory to Trash, then run `defaults delete eu.exelban.Stats StatsSaverEnabled`. Relaunch your previous Stats copy. Do not delete the Stats preferences domain.
+A dash means a reading is unavailable. macOS may deny AppleSMC access in the screen saver host even when Stats can read it. In that case temperatures, RPM and power are unavailable. Power uses the system total sensor PSTR. The saver does not estimate whole-system power from components. Some machines also restrict GPU counters, disk activity, network counters or memory pressure. Check both preview and full screen on the target Mac.
 
-Keep master aligned with exelban/stats. Merge upstream/master into the feature branch and rerun both scripts. Saver-specific code lives in this directory. Kit compiles Snapshot and Publisher, and the existing readers and disk selection callbacks pass a limited set of readings into Kit.
+## Source reuse
+
+- SMC/smc.swift is compiled directly into the bundle with STATS_SAVER defined. The target omits write and fan-control routines. Temperature keys follow the CPU reader and Sensors catalog, including TCGC for Intel integrated graphics.
+- Modules/Disk/StorageDrivers.swift and Modules/Net/InterfaceCounters.swift are shared with Stats' Disk and Net modules. Activity covers the startup volume's backing devices. Network traffic follows the primary interface.
+- StatsSaver/Monitor.swift adapts Stats' Mach CPU tick and memory formulas and IOAccelerator statistics. CPU bars represent logical processors, including Intel hyperthreads. The GPU graph uses the highest reported accelerator usage. Measurements can differ from Stats when its display grouping, interface, volume or update interval differs.
+
+The saver links system frameworks and runs independently of Stats' app and Kit frameworks. The only upstream source changes are the two extracted helpers, read-only SMC compilation guards and Xcode target membership. Keep master aligned with exelban/stats and merge upstream/master into the feature branch. Rebuild both schemes after updates.
+
+## Target checks
+
+On Macmini8,1 with macOS 15.7.9, leave official Stats running. Compare readings after several refreshes, verify hardware-specific sensor access, exercise Options and check wake, normal password protection, memory and CPU overhead. Confirm there is no requirement to launch a second Stats app.

@@ -87,7 +87,7 @@ struct Dashboard {
             result.append(("Uptime", value ?? missing))
         }
         if settings.fans {
-            let values = frame.samples[.fans]?.values.map { String(format: "%.0f", $0) }
+            let values = frame.samples[.fans]?.map { String(format: "%.0f", $0) }
             result.append(("Fans", values.map { $0.joined(separator: " / ") + " RPM" } ?? missing))
         }
         return result
@@ -152,7 +152,7 @@ struct Dashboard {
     }
     
     private func drawCores(_ y: CGFloat) {
-        guard let cores = frame?.samples[.cores]?.values, !cores.isEmpty else {
+        guard let cores = frame?.samples[.cores], !cores.isEmpty else {
             text(missing, 665, y - 8, 22, muted)
             return
         }

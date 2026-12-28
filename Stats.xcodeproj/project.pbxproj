@@ -7,13 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CDE1ABDC42BE000000000052 /* Sensors.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000042 /* Sensors.swift */; };
+		CDE1ABDC42BE000000000061 /* InterfaceCounters.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000041 /* InterfaceCounters.swift */; };
+		CDE1ABDC42BE000000000051 /* InterfaceCounters.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000041 /* InterfaceCounters.swift */; };
+		CDE1ABDC42BE000000000060 /* StorageDrivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000040 /* StorageDrivers.swift */; };
+		CDE1ABDC42BE000000000050 /* StorageDrivers.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000040 /* StorageDrivers.swift */; };
+		CDE1ABDC42BE000000000053 /* smc.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ADE7038265D059000D2FBA8 /* smc.swift */; };
+		CDE1ABDC42BE000000000015 /* Monitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000001 /* Monitor.swift */; };
 		CDE1ABDC42BE000000000014 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000000 /* Snapshot.swift */; };
 		CDE1ABDC42BE000000000016 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000002 /* Model.swift */; };
 		CDE1ABDC42BE000000000017 /* Options.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000003 /* Options.swift */; };
 		CDE1ABDC42BE000000000018 /* Dashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000004 /* Dashboard.swift */; };
 		CDE1ABDC42BE000000000019 /* StatsSaverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000005 /* StatsSaverView.swift */; };
-		CDE1ABDC42BE00000000001E /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000000 /* Snapshot.swift */; };
-		CDE1ABDC42BE00000000001F /* Publisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDE1ABDC42BE000000000001 /* Publisher.swift */; };
 		017822E24D054FF685503E7C /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 9A9B25BD24F7DE2B00C3CCE6 /* Localizable.strings */; };
 		4A05F9BD83C04F70BFFF7F37 /* Kit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 369463B2B7EA4AF0A895A9B6 /* Kit.swift */; };
 		5C038CF62D86EE8A00516809 /* SystemStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C038CF52D86EE8700516809 /* SystemStats.swift */; };
@@ -546,8 +551,11 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		CDE1ABDC42BE000000000042 /* Sensors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sensors.swift; sourceTree = "<group>"; };
+		CDE1ABDC42BE000000000041 /* InterfaceCounters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterfaceCounters.swift; sourceTree = "<group>"; };
+		CDE1ABDC42BE000000000040 /* StorageDrivers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageDrivers.swift; sourceTree = "<group>"; };
 		CDE1ABDC42BE000000000000 /* Snapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshot.swift; sourceTree = "<group>"; };
-		CDE1ABDC42BE000000000001 /* Publisher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Publisher.swift; sourceTree = "<group>"; };
+		CDE1ABDC42BE000000000001 /* Monitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Monitor.swift; sourceTree = "<group>"; };
 		CDE1ABDC42BE000000000002 /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Model.swift; sourceTree = "<group>"; };
 		CDE1ABDC42BE000000000003 /* Options.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Options.swift; sourceTree = "<group>"; };
 		CDE1ABDC42BE000000000004 /* Dashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dashboard.swift; sourceTree = "<group>"; };
@@ -971,7 +979,8 @@
 			isa = PBXGroup;
 			children = (
 				CDE1ABDC42BE000000000000 /* Snapshot.swift */,
-				CDE1ABDC42BE000000000001 /* Publisher.swift */,
+				CDE1ABDC42BE000000000001 /* Monitor.swift */,
+				CDE1ABDC42BE000000000042 /* Sensors.swift */,
 				CDE1ABDC42BE000000000002 /* Model.swift */,
 				CDE1ABDC42BE000000000003 /* Options.swift */,
 				CDE1ABDC42BE000000000004 /* Dashboard.swift */,
@@ -1214,6 +1223,7 @@
 			children = (
 				9A3E17D8247A94B500449CD1 /* main.swift */,
 				9A3E17DA247A94BC00449CD1 /* readers.swift */,
+				CDE1ABDC42BE000000000041 /* InterfaceCounters.swift */,
 				9A3E17E9247B07BF00449CD1 /* popup.swift */,
 				5C23BC0B29A10BE000DBA990 /* portal.swift */,
 				9A58DEA324B3647600716A9F /* settings.swift */,
@@ -1428,6 +1438,7 @@
 			children = (
 				9AF9EE0E2464875F005D2270 /* main.swift */,
 				9AF9EE1024648ADC005D2270 /* readers.swift */,
+				CDE1ABDC42BE000000000040 /* StorageDrivers.swift */,
 				9A5AF11A2469CE9B00684737 /* popup.swift */,
 				5C23BC0F29A3B5AE00DBA990 /* portal.swift */,
 				9AB7FD7B246B48DB00387FDA /* settings.swift */,
@@ -2261,6 +2272,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				CDE1ABDC42BE000000000014 /* Snapshot.swift in Sources */,
+				CDE1ABDC42BE000000000052 /* Sensors.swift in Sources */,
+				CDE1ABDC42BE000000000051 /* InterfaceCounters.swift in Sources */,
+				CDE1ABDC42BE000000000050 /* StorageDrivers.swift in Sources */,
+				CDE1ABDC42BE000000000053 /* smc.swift in Sources */,
+				CDE1ABDC42BE000000000015 /* Monitor.swift in Sources */,
 				CDE1ABDC42BE000000000016 /* Model.swift in Sources */,
 				CDE1ABDC42BE000000000017 /* Options.swift in Sources */,
 				CDE1ABDC42BE000000000018 /* Dashboard.swift in Sources */,
@@ -2364,8 +2380,6 @@
 				9A5A8447271895B700BC40A4 /* Reachability.swift in Sources */,
 				9A2847622666AA2700EC1F6D /* Label.swift in Sources */,
 				9A28477C2666AA5000EC1F6D /* reader.swift in Sources */,
-				CDE1ABDC42BE00000000001E /* Snapshot.swift in Sources */,
-				CDE1ABDC42BE00000000001F /* Publisher.swift in Sources */,
 				9A9B8C9D27149A3700218374 /* Tachometer.swift in Sources */,
 				9A2847652666AA2700EC1F6D /* Memory.swift in Sources */,
 				9A2847642666AA2700EC1F6D /* Battery.swift in Sources */,
@@ -2397,6 +2411,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9A3E17DB247A94BC00449CD1 /* readers.swift in Sources */,
+				CDE1ABDC42BE000000000061 /* InterfaceCounters.swift in Sources */,
 				9A3E17EA247B07BF00449CD1 /* popup.swift in Sources */,
 				5C50DB402FAF4CBE008BACB6 /* preview.swift in Sources */,
 				5C23BC0C29A10BE000DBA990 /* portal.swift in Sources */,
@@ -2511,6 +2526,7 @@
 				9A5AF11B2469CE9B00684737 /* popup.swift in Sources */,
 				5C667EF82F992C45005A2D56 /* preview.swift in Sources */,
 				9AF9EE1124648ADC005D2270 /* readers.swift in Sources */,
+				CDE1ABDC42BE000000000060 /* StorageDrivers.swift in Sources */,
 				5C23BC1029A3B5AE00DBA990 /* portal.swift in Sources */,
 				9AB7FD7C246B48DB00387FDA /* settings.swift in Sources */,
 				5CF221192B1F8B90006C583F /* notifications.swift in Sources */,
@@ -2721,6 +2737,7 @@
 			buildSettings = {
 				CODE_SIGN_IDENTITY = "-";
 				INFOPLIST_FILE = StatsSaver/Info.plist;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) STATS_SAVER";
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.jasonlam510.StatsSaver;
 				PRODUCT_NAME = StatsSaver;
@@ -2735,6 +2752,7 @@
 			buildSettings = {
 				CODE_SIGN_IDENTITY = "-";
 				INFOPLIST_FILE = StatsSaver/Info.plist;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) STATS_SAVER";
 				MACOSX_DEPLOYMENT_TARGET = 15.0;
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.jasonlam510.StatsSaver;
 				PRODUCT_NAME = StatsSaver;

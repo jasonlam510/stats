@@ -5,8 +5,8 @@ import SwiftUI
 final class StatsSaverView: ScreenSaverView {
     private static let defaults = ScreenSaverDefaults(forModuleWithName: "io.github.jasonlam510.StatsSaver")
     private static let reader = DispatchQueue(label: "StatsSaver.read", qos: .utility)
-    private static var requestTime = -Double.infinity
-    private static var subscribers: [(Snapshot?) -> Void] = []
+    private static let monitors = NSHashTable<Monitor>.weakObjects()
+    private var monitor: Monitor?
     private var settings = Preferences.load(StatsSaverView.defaults)
     private var history = History()
     private var lastRequest = -Double.infinity
@@ -19,12 +19,13 @@ final class StatsSaverView: ScreenSaverView {
     
     override var configureSheet: NSWindow? {
         if let sheet { return sheet }
-        let editor = SaverOptions(settings: settings, disabled: history.frames.last?.disabled ?? []) { [weak self] changes in
+        let editor = SaverOptions(settings: settings) { [weak self] changes in
             guard let self, let sheet = self.sheet else { return }
             if let changes {
                 self.settings = changes
                 changes.save(Self.defaults)
                 self.clearSession()
+                if self.isAnimating { self.refresh() }
                 self.needsDisplay = true
             }
             sheet.sheetParent?.endSheet(sheet)
@@ -55,6 +56,7 @@ final class StatsSaverView: ScreenSaverView {
     }
     
     private func clearSession() {
+        monitor = nil
         session += 1
         pending = false
         lastRequest = -.infinity
@@ -72,26 +74,20 @@ final class StatsSaverView: ScreenSaverView {
         pending = true
         lastRequest = time
         let generation = session
-        Self.subscribers.append { [weak self] data in
-            guard let self, self.session == generation else { return }
-            self.pending = false
-            self.history.append(data, minutes: self.settings.minutes)
-            self.needsDisplay = true
+        // Only animating views retain the shared monitor and its IOKit handles.
+        let sampler = monitor ?? Self.monitors.allObjects.first { $0.matches(settings) } ?? Monitor(settings)
+        if monitor == nil {
+            monitor = sampler
+            Self.monitors.add(sampler)
         }
-        guard Self.subscribers.count == 1 else { return }
-        // Multiple views may be hosted in one process. Give Stats time to replace the file.
-        let request = time - Self.requestTime >= 1.5
-        if request {
-            Self.requestTime = time
-            Feed.request()
-        }
-        let bookmark = settings.folderBookmark
-        Self.reader.asyncAfter(deadline: .now() + (request ? 0.15 : 0)) {
-            let data = Feed.read(bookmark: bookmark)
-            DispatchQueue.main.async {
-                let callbacks = Self.subscribers
-                Self.subscribers.removeAll()
-                callbacks.forEach { $0(data) }
+        Self.reader.async { [weak sampler, weak self] in
+            guard let sampler else { return }
+            let data = sampler.sample()
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.session == generation else { return }
+                self.pending = false
+                self.history.append(data, minutes: self.settings.minutes)
+                self.needsDisplay = true
             }
         }
     }

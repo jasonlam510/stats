@@ -192,6 +192,9 @@ public class SMC {
     }
     
     deinit {
+        #if STATS_SAVER
+        guard self.isConnected else { return }
+        #endif
         let result = self.close()
         if result != kIOReturnSuccess {
             print("error close smc connection: " + (String(cString: mach_error_string(result), encoding: String.Encoding.ascii) ?? "unknown error"))
@@ -205,11 +208,11 @@ public class SMC {
         return IOServiceClose(self.conn)
     }
     
-    public func getValue(_ key: String) -> Double? {
-        self.getValue(key, allowZero: false)
-    }
+    #if STATS_SAVER
+    var isConnected: Bool { self.conn != 0 }
+    #endif
     
-    public func getValue(_ key: String, allowZero: Bool) -> Double? {
+    public func getValue(_ key: String) -> Double? {
         var result: kern_return_t = 0
         var val: SMCVal_t = SMCVal_t(key)
         
@@ -221,7 +224,12 @@ public class SMC {
         }
         
         if val.dataSize > 0 {
-            if !allowZero && !val.bytes.contains(where: { $0 != 0 }) && val.key != "FS! " && val.key != "F0Md" && val.key != "F1Md" && val.key != "F0md" && val.key != "F1md" {
+            #if STATS_SAVER
+            // A successful tachometer read can be zero on a stopped fan.
+            if key.hasPrefix("F"), key.hasSuffix("Ac"), !val.bytes.contains(where: { $0 != 0 }),
+               [SMCDataType.FPE2.rawValue, SMCDataType.FLT.rawValue].contains(val.dataType) { return 0 }
+            #endif
+            if !val.bytes.contains(where: { $0 != 0 }) && val.key != "FS! " && val.key != "F0Md" && val.key != "F1Md" && val.key != "F0md" && val.key != "F1md" {
                 return nil
             }
             
@@ -353,6 +361,7 @@ public class SMC {
         return list
     }
     
+    #if !STATS_SAVER
     public func write(_ key: String, _ newValue: Int) -> kern_return_t {
         guard (0...16383).contains(newValue) else { return kIOReturnBadArgument }
         var value = SMCVal_t(key)
@@ -637,6 +646,8 @@ public class SMC {
     
     #endif
     
+    #endif
+    
     // MARK: - internal functions
     
     private func read(_ value: UnsafeMutablePointer<SMCVal_t>) -> kern_return_t {
@@ -688,6 +699,7 @@ public class SMC {
         return kIOReturnSuccess
     }
     
+    #if !STATS_SAVER
     private func write(_ value: SMCVal_t) -> kern_return_t {
         guard value.key.count == 4, value.key.utf8.count == 4 else { return kIOReturnBadArgument }
         var input = SMCKeyData_t()
@@ -716,6 +728,8 @@ public class SMC {
         
         return kIOReturnSuccess
     }
+    
+    #endif
     
     private func call(_ index: UInt8, input: inout SMCKeyData_t, output: inout SMCKeyData_t) -> kern_return_t {
         let inputSize = MemoryLayout<SMCKeyData_t>.stride
